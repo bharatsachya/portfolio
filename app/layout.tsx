@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   description:
     "Lovanshu Garg — Agentic AI Engineer. Multi-agent systems, RAG pipelines, and the production backends that keep them fast, observable, and honest.",
   icons: { icon: faviconSvg },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0C0D10",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

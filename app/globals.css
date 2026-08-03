@@ -25,27 +25,50 @@
   --font-d: var(--font-archivo), 'Archivo', system-ui, sans-serif;
   --font-m: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* content width + side gutter; gutter shrinks on small screens */
+  /* content width + side gutter; gutter shrinks on small screens.
+     100% (not 100vw) so a visible scrollbar never pushes content sideways.
+     Safe-area insets keep the gutter clear of notches in landscape. */
   --gutter: 48px;
-  --w: min(1200px, calc(100vw - var(--gutter)));
+  /* the box is centred, so reserve the LARGER inset on both sides — otherwise
+     half of a landscape notch inset still ends up covering content */
+  --safe: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --w: min(1200px, calc(100% - var(--gutter) - var(--safe) * 2));
+
+  /* offset blocks read as heavy shadows on desktop, as clutter on a phone */
+  --pop: 10px;
+  --pop-sm: 5px;
 }
 
 /* ================= BASE ================= */
 *{ margin:0; padding:0; box-sizing:border-box; }
-html{ scroll-behavior:smooth; color-scheme:dark; background:var(--bg); }
+html{
+  scroll-behavior:smooth; color-scheme:dark; background:var(--bg);
+  /* stop iOS inflating type when the phone is rotated */
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
 body{
   background:var(--bg);
   color:var(--ink);
   font-family:var(--font-d);
   font-size:16px; line-height:1.6;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
+  overflow-x:hidden;   /* fallback for Safari < 16 */
+  overflow-x:clip;     /* clips without making body a scroll container */
   /* inverted blueprint grid */
   background-image:
     linear-gradient(var(--line-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
   background-size:56px 56px;
   background-position:center top;
+}
+/* nothing in this layout should ever force a sideways scroll */
+h1, h2, h3, h4, h5, h6, p, li, span, a{ overflow-wrap:break-word; }
+/* Grid/flex items default to min-width:auto, so one wide child (a long word, a
+   fixed-width figure) can force its whole track past the viewport and give the
+   page a horizontal scrollbar. Opt every track child out of that. */
+.hero-grid > *, .about-grid > *, .proj-grid > *, .stack-grid > *,
+.edu-grid > *, .xp > *, .xp-earlier > *, .nav-inner > *, .footer-inner > *{
+  min-width:0;
 }
 ::selection{ background:var(--amber); color:#0C0D10; }
 a{ color:inherit; }
@@ -54,6 +77,8 @@ img, svg, canvas{ display:block; max-width:100%; }
 
 .wrap{ width:var(--w); margin-inline:auto; }
 .mono{ font-family:var(--font-m); }
+/* the nav is sticky — keep it from covering the heading it just scrolled to */
+[id]{ scroll-margin-top:88px; }
 
 /* ================= NAV ================= */
 .nav{
@@ -91,18 +116,19 @@ img, svg, canvas{ display:block; max-width:100%; }
   padding:12px 20px; border:1px solid var(--ink);
   transition:transform .12s, box-shadow .12s, background .15s, color .15s;
 }
-.btn-solid{ background:var(--amber); color:#0C0D10; border-color:var(--amber); box-shadow:5px 5px 0 var(--shadow); }
+.btn-solid{ background:var(--amber); color:#0C0D10; border-color:var(--amber); box-shadow:var(--pop-sm) var(--pop-sm) 0 var(--shadow); }
 .btn-solid:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--shadow); }
-.btn-ghost{ background:transparent; color:var(--ink); box-shadow:5px 5px 0 var(--shadow); }
+.btn-ghost{ background:transparent; color:var(--ink); box-shadow:var(--pop-sm) var(--pop-sm) 0 var(--shadow); }
 .btn-ghost:hover{ background:var(--ink); color:#0C0D10; transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--shadow); }
 .nav .btn{ padding:10px 16px; }
 
 /* ---- mobile menu (hamburger) ---- */
 .menu-btn{
   display:none;
-  width:42px; height:38px; flex:none;
+  width:44px; height:44px; flex:none;
   background:transparent; border:1px solid var(--line);
   cursor:pointer; position:relative;
+  -webkit-tap-highlight-color:transparent;
 }
 .menu-btn span,
 .menu-btn span::before,
@@ -129,7 +155,8 @@ img, svg, canvas{ display:block; max-width:100%; }
   color:var(--muted); text-decoration:none;
 }
 .mobile-panel a:hover, .mobile-panel a:active{ color:var(--amber); }
-.mobile-open .mobile-panel{ display:block; }
+/* opening the panel then widening the window must not leave it stranded open —
+   the reveal rule lives in the 760px breakpoint alongside the hamburger */
 
 /* ================= HERO ================= */
 .hero{ padding:84px 0 64px; }
@@ -143,7 +170,10 @@ img, svg, canvas{ display:block; max-width:100%; }
 .kicker .dot{ width:6px; height:6px; background:var(--amber); border-radius:50%; }
 .hero h1{
   font-weight:900; text-transform:uppercase;
-  font-size:clamp(48px, 8.6vw, 118px);
+  /* "LOVANSHU" is one unbreakable word ~5.94x the font-size wide. The 48px
+     floor overflows below ~360px, so the floor itself goes fluid down there —
+     min() keeps it continuous, no breakpoint step. */
+  font-size:clamp(min(13.2vw, 48px), 8.6vw, 118px);
   line-height:.92; letter-spacing:-.02em;
 }
 .hero h1 .alt{ color:var(--amber); }
@@ -174,7 +204,7 @@ img, svg, canvas{ display:block; max-width:100%; }
 /* ---- FIG panel (signature) ---- */
 .fig-panel{
   border:1px solid var(--line); background:var(--surface);
-  box-shadow:10px 10px 0 var(--shadow);
+  box-shadow:var(--pop) var(--pop) 0 var(--shadow);
 }
 .fig-tab{
   display:inline-block; transform:translate(-1px,-50%);
@@ -238,7 +268,7 @@ img, svg, canvas{ display:block; max-width:100%; }
 .about-grid p{ color:var(--muted); margin-bottom:16px; max-width:60ch; }
 .about-grid p strong{ color:var(--ink); font-weight:600; }
 .datasheet{
-  border:1px solid var(--line); background:var(--surface); box-shadow:10px 10px 0 var(--shadow);
+  border:1px solid var(--line); background:var(--surface); box-shadow:var(--pop) var(--pop) 0 var(--shadow);
 }
 .datasheet-row{
   display:flex; justify-content:space-between; gap:18px; align-items:baseline;
@@ -267,8 +297,14 @@ img, svg, canvas{ display:block; max-width:100%; }
 .xp-role{ font-size:21px; font-weight:800; letter-spacing:-.01em; }
 .xp-org{ font-family:var(--font-m); font-size:11.5px; font-weight:600; letter-spacing:.16em; color:var(--blue); margin:6px 0 20px; }
 .xp ul{ list-style:none; display:grid; gap:12px; }
-.xp li{ display:flex; gap:12px; color:var(--muted); font-size:15px; }
-.xp li::before{ content:"▪"; color:var(--amber); flex:none; line-height:1.7; font-size:10px; }
+/* NOT display:flex — each <strong> inside the copy would become its own flex
+   item, laying the sentence out as side-by-side columns and forcing the row
+   wider than the viewport. Hanging indent keeps it one flowing paragraph. */
+.xp li{ position:relative; padding-left:22px; color:var(--muted); font-size:15px; }
+.xp li::before{
+  content:"▪"; position:absolute; left:2px; top:0;
+  color:var(--amber); font-size:10px; line-height:2.4;  /* 24px — matches the first line box */
+}
 .xp li strong{ color:var(--ink); font-weight:600; }
 .tags{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; align-content:start; }
 .tag{
@@ -282,12 +318,12 @@ img, svg, canvas{ display:block; max-width:100%; }
 .proj-grid{ display:grid; grid-template-columns:1fr 1fr; gap:44px; }
 .proj{
   border:1px solid var(--line); background:var(--surface);
-  box-shadow:10px 10px 0 var(--shadow);
+  box-shadow:var(--pop) var(--pop) 0 var(--shadow);
   transition:transform .15s, box-shadow .15s;
 }
 .proj:hover{ transform:translate(-3px,-3px); box-shadow:13px 13px 0 var(--shadow); }
-.proj-fig{ border-bottom:1px solid var(--line); background:var(--surface-2); padding:26px 22px 20px; }
-.proj-body{ padding:26px; }
+.proj-fig{ border-bottom:1px solid var(--line); background:var(--surface-2); padding:26px 22px 20px; min-width:0; }
+.proj-body{ padding:26px; min-width:0; }
 .proj-body h4{ font-size:22px; font-weight:900; text-transform:uppercase; letter-spacing:.01em; margin-bottom:12px; }
 .proj-body p{ color:var(--muted); font-size:14.5px; margin-bottom:18px; }
 .proj-links{ display:flex; flex-wrap:wrap; gap:22px; margin-top:20px; }
@@ -317,7 +353,7 @@ img, svg, canvas{ display:block; max-width:100%; }
 
 /* ================= EDU / CREDS ================= */
 .edu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:44px; }
-.edu-card{ border:1px solid var(--line); background:var(--surface); padding:30px; box-shadow:10px 10px 0 var(--shadow); }
+.edu-card{ border:1px solid var(--line); background:var(--surface); padding:30px; box-shadow:var(--pop) var(--pop) 0 var(--shadow); }
 .edu-card .k{ font-family:var(--font-m); font-size:10px; letter-spacing:.18em; color:var(--muted); margin-bottom:16px; display:flex; align-items:center; gap:10px; }
 .edu-card .k::before{ content:""; width:8px; height:8px; flex:none; background:var(--blue); }
 .edu-card h6{ font-size:18px; font-weight:800; margin-bottom:6px; }
@@ -328,7 +364,8 @@ img, svg, canvas{ display:block; max-width:100%; }
 .contact{ padding:120px 0 90px; }
 .contact h2{
   font-weight:900; text-transform:uppercase;
-  font-size:clamp(44px, 8vw, 110px); line-height:.95; letter-spacing:-.02em;
+  /* same treatment — "SOMETHING" is the widest word here, ~6.57x font-size */
+  font-size:clamp(min(13vw, 44px), 8vw, 110px); line-height:.95; letter-spacing:-.02em;
 }
 .contact h2 .alt{ color:var(--amber); }
 .contact p{ color:var(--muted); max-width:52ch; margin:28px 0 36px; }
@@ -355,40 +392,158 @@ img, svg, canvas{ display:block; max-width:100%; }
 .reveal.in{ opacity:1; transform:none; }
 
 /* ================= RESPONSIVE ================= */
+
+/* ---- tablet / small laptop: single-column the two-up grids ---- */
 @media (max-width: 1000px){
   .hero-grid{ grid-template-columns:1fr; gap:48px; }
   .about-grid{ grid-template-columns:1fr; gap:44px; }
-  .proj-grid{ grid-template-columns:1fr; }
-  .stack-grid{ grid-template-columns:repeat(2,1fr); }
-  .xp{ grid-template-columns:1fr; gap:16px; }
+  .proj-grid{ grid-template-columns:1fr; gap:38px; }
+  .stack-grid{ grid-template-columns:repeat(2,1fr); gap:40px 44px; }
+  .xp{ grid-template-columns:1fr; gap:16px; padding:38px 0; }
   .tags{ justify-content:flex-start; margin-top:6px; }
   .xp-earlier{ grid-template-columns:1fr; gap:10px; }
   .section{ padding-top:88px; }
+  .hero{ padding:64px 0 56px; }
+  /* the datasheet now sits under the prose — don't let it stretch edge to edge */
+  .about-grid > :last-child{ max-width:640px; }
 }
 
+/* ---- hamburger takes over ---- */
 @media (max-width: 760px){
+  :root{ --gutter:40px; --pop:7px; --pop-sm:4px; }
   .nav-links{ display:none; }
   .menu-btn{ display:block; }
-  .sec-note{ display:none; }
+  .mobile-open .mobile-panel{ display:block; }
+  /* the panel must stay usable on a landscape phone */
+  .mobile-panel{
+    max-height:calc(100dvh - 68px);
+    overflow-y:auto; overscroll-behavior:contain;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  /* stack the section note under the title rather than dropping the content */
+  .sec-head{ flex-wrap:wrap; align-items:flex-start; gap:6px; margin-bottom:40px; }
+  .sec-note{ flex:1 1 100%; text-align:left; }
   .contact{ padding:88px 0 72px; }
   .footer{ margin-top:80px; }
+  .edu-grid{ gap:32px; }
 }
 
+/* ---- phones ---- */
 @media (max-width: 640px){
-  :root{ --gutter: 32px; }
-  .stack-grid{ grid-template-columns:1fr; gap:32px; }
-  .edu-grid{ grid-template-columns:1fr; }
+  :root{ --gutter:32px; }
+  body{ background-size:40px 40px; }
   .section{ padding-top:72px; }
-  .hero{ padding:56px 0 48px; }
-  #trace{ height:250px; }
+  .hero{ padding:44px 0 44px; }
+  .edu-grid{ grid-template-columns:1fr; }
   .nav .btn.say-hello{ display:none; }
-  .status{ font-size:10px; letter-spacing:.1em; }
+  .brand-name{ font-size:11px; letter-spacing:.1em; }
+
+  /* the h1/h2 clamps are already fluid down to 320px — only tighten tracking */
+  .hero h1, .contact h2{ letter-spacing:-.03em; }
+  .hero p.lede{ font-size:16px; }
+  .role{ font-size:11.5px; letter-spacing:.18em; margin:20px 0 16px; }
+  .kicker{ font-size:10px; gap:10px; margin-bottom:20px; }
+  .about-grid h3{ font-size:clamp(22px, 6.4vw, 30px); margin-bottom:20px; }
+  .about-grid p{ font-size:15px; }
+
+  /* status pill wraps to 2 lines — keep the dot aligned to the first line */
+  .status{ font-size:10px; letter-spacing:.1em; align-items:flex-start; }
+  .status .pulse{ margin-top:5px; }
+
+  /* comfortable tap targets */
+  .btn{ min-height:46px; }
+  .hero-cta{ gap:12px; margin-top:28px; }
+  .hero-cta .btn{ flex:1 1 auto; min-height:48px; }
+
+  /* FIG. 01 — trim the chrome so the trace itself keeps the room */
+  #trace{ height:230px; }
+  .trace-canvas-box{ padding:4px 10px 0; }
+  .console{ margin:8px 10px 12px; padding:10px 12px; height:96px; font-size:9.5px; line-height:1.85; }
+  .fig-tab{ font-size:9px; padding:5px 9px; letter-spacing:.12em; }
+  .fig-cap{ font-size:9.5px; margin-top:12px; }
+
+  .ticker{ padding:10px 0; }
+  .ticker-track{ gap:32px; }
+  .ticker span{ font-size:10px; }
+
+  .xp{ padding:32px 0; }
+  .xp-role{ font-size:19px; }
+  .xp li{ font-size:14.5px; }
+
+  .proj-fig{ padding:20px 14px 14px; }
+  .proj-body{ padding:22px 18px; }
+  .proj-body h4{ font-size:20px; }
+  .proj-links{ gap:18px; }
+  .proj-links a{ padding-bottom:6px; }
+
+  .edu-card{ padding:24px 20px; }
+  .contact{ padding:72px 0 64px; }
+  .contact p{ margin:22px 0 30px; }
+  .socials{ gap:20px; margin-top:34px; }
+  .socials a{ padding:6px 0; }
+  .footer-inner{ gap:10px; }
+}
+
+/* ---- narrow phones ---- */
+@media (max-width: 560px){
+  .stack-grid{ grid-template-columns:1fr; gap:30px; }
+
+  /* FIG. 02–05 carry 6.5–9px labels. Scaling them to a phone turns them into
+     mush, so scroll the figure at a legible size instead of shrinking it. */
+  .proj-fig{
+    overflow-x:auto; overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  }
+  .proj-fig .fig-svg{ min-width:400px; }
+  .proj-fig::-webkit-scrollbar{ height:3px; }
+  .proj-fig::-webkit-scrollbar-track{ background:transparent; }
+  .proj-fig::-webkit-scrollbar-thumb{ background:var(--line); }
 }
 
 @media (max-width: 420px){
-  :root{ --gutter: 28px; }
-  .brand-name{ display:none; }
+  :root{ --gutter:28px; }
   .hero-cta .btn{ flex:1 1 100%; }
+  #trace{ height:206px; }
+  .console{ height:80px; }
+  .chip{ font-size:10px; padding:6px 10px; }
+  .socials{ gap:16px; }
+  .edu-card .sub{ line-height:1.9; }
+
+  /* key/value on one line gets too cramped — stack it */
+  .datasheet-row{ flex-direction:column; align-items:flex-start; gap:5px; padding:13px 16px; }
+  .datasheet-row .v{ text-align:left; font-size:13.5px; }
+}
+
+@media (max-width: 340px){
+  .brand-name{ display:none; }
+  .proj-fig .fig-svg{ min-width:340px; }
+}
+
+/* ---- landscape phones: reclaim vertical space ---- */
+@media (max-height: 500px) and (orientation: landscape){
+  .hero{ padding:32px 0 36px; }
+  .section{ padding-top:56px; }
+  #trace{ height:200px; }
+  .console{ height:74px; }
+}
+
+/* ---- touch: no hover state that can stick after a tap ---- */
+@media (hover: none){
+  .btn-solid:hover{ transform:none; box-shadow:var(--pop-sm) var(--pop-sm) 0 var(--shadow); }
+  .btn-ghost:hover{
+    transform:none; background:transparent; color:var(--ink);
+    box-shadow:var(--pop-sm) var(--pop-sm) 0 var(--shadow);
+  }
+  .proj:hover{ transform:none; box-shadow:var(--pop) var(--pop) 0 var(--shadow); }
+  .stack-col li:hover{ padding-left:2px; color:inherit; }
+  .nav-links a:hover, .proj-links a:hover, .socials a:hover, .footer-inner a:hover{ color:inherit; }
+  .proj-links a:hover{ color:var(--blue); border-color:var(--blue); }
+  .socials a:hover{ color:var(--ink); }
+
+  /* give taps their own feedback instead */
+  .btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow); }
+  .proj-links a:active, .socials a:active, .mobile-panel a:active{ color:var(--amber); }
 }
 
 /* ================= REDUCED MOTION ================= */

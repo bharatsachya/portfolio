@@ -21,12 +21,21 @@ export default function PortfolioPage() {
         document.body.classList.remove("mobile-open");
         btn.setAttribute("aria-expanded", "false");
       };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && document.body.classList.contains("mobile-open")) {
+          close();
+          btn.focus();
+        }
+      };
+
       btn.addEventListener("click", onToggle);
       const links = Array.from(panel.querySelectorAll("a"));
       links.forEach((a) => a.addEventListener("click", close));
+      document.addEventListener("keydown", onKey);
       cleanups.push(() => {
         btn.removeEventListener("click", onToggle);
         links.forEach((a) => a.removeEventListener("click", close));
+        document.removeEventListener("keydown", onKey);
         document.body.classList.remove("mobile-open");
       });
     })();
@@ -69,6 +78,14 @@ export default function PortfolioPage() {
       if (!canvas || !canvas.getContext) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
+
+      /* ctx.font can't resolve CSS custom properties — "var(--font-plex-mono)" is
+         an invalid family token, which voids the whole shorthand and silently
+         leaves the 10px sans-serif default (labels then collide). Read the
+         already-resolved stack off a live element that uses the same variable. */
+      const MONO =
+        (consoleBox && getComputedStyle(consoleBox).fontFamily) ||
+        "'IBM Plex Mono', ui-monospace, monospace";
 
       const COL = {
         ink: "#EAE8E1",
@@ -126,20 +143,34 @@ export default function PortfolioPage() {
         DPR = 1;
       function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas!.clientWidth;
-        H = canvas!.clientHeight;
+        const w = canvas!.clientWidth,
+          h = canvas!.clientHeight;
+        /* mobile browsers fire resize on every address-bar nudge — skip the
+           backing-store realloc unless the box actually changed */
+        if (w === W && h === H) return false;
+        W = w;
+        H = h;
         canvas!.width = W * DPR;
         canvas!.height = H * DPR;
         ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
+        return true;
       }
       resize();
       const onResize = () => {
-        resize();
-        if (REDUCED) drawFrame(null, "");
+        if (resize() && REDUCED) drawFrame(null, "");
       };
       window.addEventListener("resize", onResize);
+      window.addEventListener("orientationchange", onResize);
 
-      const px = (n: Node) => ({ x: n.x * W, y: n.y * H });
+      /* Inset the normalized coords so the outermost node labels (TASK, CRITIC)
+         and the above/below labels still have room on a narrow phone canvas. */
+      const px = (n: Node) => {
+        const padX = Math.min(30, W * 0.09);
+        const padY = Math.min(20, H * 0.08);
+        return { x: padX + n.x * (W - padX * 2), y: padY + n.y * (H - padY * 2) };
+      };
+      /* label type shrinks with the canvas so neighbouring labels don't collide */
+      const labelPx = () => Math.max(7, Math.min(8.5, W / 46));
 
       const mouse = { x: -999, y: -999 };
       const onMove = (e: PointerEvent | TouchEvent) => {
@@ -160,6 +191,21 @@ export default function PortfolioPage() {
         passive: true,
       });
       canvas.addEventListener("pointerleave", onLeave);
+      /* without these the node highlight stays lit after a tap on touch */
+      canvas.addEventListener("touchend", onLeave, { passive: true });
+      canvas.addEventListener("touchcancel", onLeave, { passive: true });
+      canvas.addEventListener("pointercancel", onLeave);
+
+      const detach = () => {
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("orientationchange", onResize);
+        canvas.removeEventListener("pointermove", onMove as EventListener);
+        canvas.removeEventListener("touchmove", onMove as EventListener);
+        canvas.removeEventListener("pointerleave", onLeave);
+        canvas.removeEventListener("touchend", onLeave);
+        canvas.removeEventListener("touchcancel", onLeave);
+        canvas.removeEventListener("pointercancel", onLeave);
+      };
 
       const flash = NODES.map(() => 0);
 
@@ -208,10 +254,10 @@ export default function PortfolioPage() {
           ctx!.lineWidth = 1;
           ctx!.strokeRect(p.x - s / 2 - 5, p.y - s / 2 - 5, s + 10, s + 10);
         }
-        ctx!.font = "600 8.5px var(--font-plex-mono), 'IBM Plex Mono', monospace";
+        ctx!.font = `600 ${labelPx()}px ${MONO}`;
         ctx!.textAlign = "center";
         ctx!.fillStyle = hov || f > 0.02 ? COL.ink : COL.muted;
-        const ly = n.lbl === "above" ? p.y - 16 : p.y + 24;
+        const ly = n.lbl === "above" ? p.y - 15 : p.y + 22;
         ctx!.fillText(n.id, p.x, ly);
       }
 
@@ -279,12 +325,7 @@ export default function PortfolioPage() {
 
       if (REDUCED) {
         drawFrame(null, "");
-        cleanups.push(() => {
-          window.removeEventListener("resize", onResize);
-          canvas.removeEventListener("pointermove", onMove as EventListener);
-          canvas.removeEventListener("touchmove", onMove as EventListener);
-          canvas.removeEventListener("pointerleave", onLeave);
-        });
+        cleanups.push(detach);
         return;
       }
 
@@ -377,10 +418,7 @@ export default function PortfolioPage() {
 
       cleanups.push(() => {
         cancelAnimationFrame(rafId);
-        window.removeEventListener("resize", onResize);
-        canvas.removeEventListener("pointermove", onMove as EventListener);
-        canvas.removeEventListener("touchmove", onMove as EventListener);
-        canvas.removeEventListener("pointerleave", onLeave);
+        detach();
       });
     })();
 
