@@ -1,11 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
+import gsap from "gsap";
 
 export default function PortfolioPage() {
   useEffect(() => {
     const cleanups: Array<() => void> = [];
     const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------- hero animation ---------- */
+    (() => {
+      const lines = document.querySelectorAll(".hero-line");
+      if (!lines.length) return;
+
+      if (REDUCED) {
+        lines.forEach(line => line.style.opacity = "1");
+      } else {
+        gsap.set(lines, { opacity: 0, y: 20 });
+        gsap.to(lines, {
+          duration: 0.8,
+          opacity: 1,
+          y: 0,
+          stagger: 0.15,
+          ease: "power2.out"
+        });
+      }
+    })();
 
     /* ---------- mobile menu ---------- */
     (() => {
@@ -487,9 +507,9 @@ export default function PortfolioPage() {
                 <span>GURUGRAM, INDIA</span>
               </div>
               <h1>
-                LOVANSHU
+                <span className="hero-line">LOVANSHU</span>
                 <br />
-                <span className="alt">GARG</span>
+                <span className="hero-line alt">GARG</span>
               </h1>
               <div className="role">AGENTIC AI ENGINEER — LLM &amp; BACKEND</div>
               <p className="lede">

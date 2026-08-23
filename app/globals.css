@@ -161,7 +161,7 @@ img, svg, canvas{ display:block; max-width:100%; }
 /* ================= HERO ================= */
 .hero{ padding:84px 0 64px; }
 .hero-grid{
-  display:grid; grid-template-columns:1.15fr .95fr; gap:56px; align-items:start;
+  display:grid; grid-template-columns:1.3fr .8fr; gap:56px; align-items:start;
 }
 .kicker{
   font-family:var(--font-m); font-size:11px; letter-spacing:.2em;
@@ -170,11 +170,13 @@ img, svg, canvas{ display:block; max-width:100%; }
 .kicker .dot{ width:6px; height:6px; background:var(--amber); border-radius:50%; }
 .hero h1{
   font-weight:900; text-transform:uppercase;
-  /* "LOVANSHU" is one unbreakable word ~5.94x the font-size wide. The 48px
-     floor overflows below ~360px, so the floor itself goes fluid down there —
-     min() keeps it continuous, no breakpoint step. */
   font-size:clamp(min(13.2vw, 48px), 8.6vw, 118px);
-  line-height:.92; letter-spacing:-.02em;
+  line-height:1; letter-spacing:-.02em;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.hero h1 .hero-line{
+  white-space: nowrap;
 }
 .hero h1 .alt{ color:var(--amber); }
 .role{
