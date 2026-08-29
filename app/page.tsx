@@ -10,7 +10,7 @@ export default function PortfolioPage() {
 
     /* ---------- hero animation ---------- */
     (() => {
-      const lines = document.querySelectorAll(".hero-line");
+      const lines = document.querySelectorAll<HTMLElement>(".hero-line");
       if (!lines.length) return;
 
       if (REDUCED) {
