@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   title: "Lovanshu Garg — AI/ML Engineer",
   description:
     "AI/ML Engineer at ByteBell building agentic systems and backend infrastructure.",
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

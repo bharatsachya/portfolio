@@ -63,7 +63,9 @@ function Hero() {
           Building <GraphIcon /> <strong> Building agents at ByteBell</strong>
         </p>
         <p className="hero-tagline">
-          Graph networks for your codebase. Find me on{" "}
+          Graph networks for your codebase.
+          <br />
+          Find me on{" "}
           <a className="link" href="https://x.com/Bharatsachya" target="_blank" rel="noopener noreferrer">
             @Lovanshu
           </a>
