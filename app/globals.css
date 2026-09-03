@@ -239,7 +239,7 @@ a.link:hover,
 .bytebell-logo {
   display: inline-block;
   vertical-align: middle;
-  height: 18px;
+  height: 26px;
   width: auto;
   color: var(--heading);
 }
@@ -486,5 +486,49 @@ a.link:hover,
 
   .socials-row {
     gap: 24px;
+  }
+
+  .hero-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-bottom: 0;
+  }
+
+  .hero-photo-container {
+    order: -1;
+    width: 180px;
+    height: 230px;
+    margin: 8px auto 0;
+    flex-shrink: 0;
+  }
+
+  .hero-photo {
+    width: 180px;
+    height: 230px;
+    border-radius: 16px;
+    object-fit: cover;
+  }
+
+  .hero-text {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .hero-building {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 8px;
+  }
+
+  .bytebell-logo {
+    height: 26px;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 12px;
+    white-space: normal;
   }
 }
