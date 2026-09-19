@@ -25,6 +25,13 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 html {
   background-color: var(--bg);
   color-scheme: light;
@@ -41,7 +48,8 @@ body {
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
 }
 
 a {
@@ -131,7 +139,18 @@ section {
 /* ================= LAYOUT CONTAINER ================= */
 
 .shell {
-  min-height: 100vh;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* one route fills the viewport at a time; wheel/swipe chains to the
+   next/previous route once you've scrolled to that page's edge */
+.slide-viewport {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
 }
 
 .main-content {
@@ -141,6 +160,43 @@ section {
   padding: 96px 0 64px;
   display: flex;
   flex-direction: column;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+/* ================= SCROLL / SWIPE CUE ================= */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+  pointer-events: none;
+}
+.cue-icon { display: inline-flex; color: var(--heading); font-size: 0.95rem; }
+.cue-down { animation: cue-bob-y 1.6s ease-in-out infinite; }
+.cue-side { animation: cue-bob-x 1.6s ease-in-out infinite; }
+@keyframes cue-bob-y {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(5px); }
+}
+@keyframes cue-bob-x {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(5px); }
 }
 
 /* ================= TYPOGRAPHY & SPACING ================= */
