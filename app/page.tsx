@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Github, Linkedin, Mail } from "lucide-react";
 
 const EMAIL = "lovanshugarg22703@gmail.com";
@@ -28,47 +29,13 @@ function XIcon({ size = 20, strokeWidth = 1.5 }: { size?: number; strokeWidth?: 
   );
 }
 
-/* Graph Icon for ByteBell */
-function GraphIcon() {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      style={{ display: "inline-block", verticalAlign: "middle", margin: "0 4px" }}
-    >
-      <circle cx="12" cy="6" r="2" />
-      <circle cx="6" cy="18" r="2" />
-      <circle cx="18" cy="18" r="2" />
-      <path d="M12 8v4M9.5 14.5L7.5 16.5M14.5 14.5l2 2" />
-    </svg>
-  );
-}
-
 function Hero() {
   return (
     <div className="hero-wrap">
       <div className="hero-text">
         <h1>Hello, I am Lovanshu Garg</h1>
         <p className="hero-tagline">
-          AI/ML Engineer building agentic systems and high-throughput backend infrastructure.
-        </p>
-        <p className="hero-building">
-          Building <GraphIcon /> <strong> Building agents at ByteBell</strong>
-        </p>
-        <p className="hero-tagline">
-          Graph networks for your codebase.
-          <br />
-          Find me on{" "}
-          <a className="link" href="https://x.com/Bharatsachya" target="_blank" rel="noopener noreferrer">
-            @Lovanshu
-          </a>
+          AI engineer at Trao building LangGraph workflows for construction and finance.
         </p>
         <div className="socials-row">
           <a
@@ -101,6 +68,9 @@ function Hero() {
           >
             <Github size={20} strokeWidth={1.5} />
           </a>
+          <Link className="link" href="/work">
+            View Experience
+          </Link>
         </div>
       </div>
       <div className="hero-photo-container">
@@ -125,12 +95,13 @@ export default function HomePage() {
       <h2>About Me</h2>
       <div>
         <p>
-          At <strong>ByteBell</strong>, I engineer agentic AI execution runtimes, custom
-          Model Context Protocol schemas, and graph retrieval pipelines.
+          At <strong>Trao</strong>, I build LangGraph workflows for reviewing bills of quantities
+          and Xero integrations for an AI finance agent.
         </p>
         <p>
-          I migrated codebase search from vector embeddings to <strong>Neo4j</strong> to
-          preserve structural relationships across large repositories.
+          At <strong>ByteBell</strong>, I led the move to Neo4j graph retrieval for a coding agent.
+          This improved SWE-bench correctness by 35% and cut retrieval tokens by about 80%
+          versus a Claude Code baseline.
         </p>
         <p>
           Prior to this, I developed log classification models for support automation
@@ -138,8 +109,8 @@ export default function HomePage() {
         </p>
         <p>
           I hold a B.E. in Computer Engineering from J.C. Bose University (<strong>CGPA 8.2</strong>),
-          completed Andrew Ng&apos;s Agentic AI certification, and solved over <strong>500</strong> problems
-          on LeetCode.
+          completed DeepLearning.AI&apos;s Agentic AI course with Andrew Ng, solved over <strong>500</strong>
+          problems on LeetCode, and had pull requests merged during Hacktoberfest.
         </p>
       </div>
 

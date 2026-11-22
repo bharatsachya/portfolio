@@ -1,23 +1,34 @@
 const EXPERIENCE = [
   {
-    role: "AI/ML Engineer",
-    company: "ByteBell",
-    dates: "Aug 2025 — Present",
+    role: "Software Developer (Agentic AI & Backend)",
+    company: "Trao",
+    dates: "Sep 2026 — Present",
+    highlight: <>Built Xero accounts payable, accounts receivable, and posting integrations. Fixed sync bugs, raising <strong>journal accuracy from 45% to 85%</strong> and cutting manual corrections by 50%.</>,
     points: [
-      "Architected Model Context Protocol (MCP) tool schemas and execution runtimes for enterprise coding agents.",
-      "Engineered an async Fastify and Python ingestion engine with worker pools to extract AST structure from repositories.",
-      "Migrated codebase retrieval from vector search to Neo4j to preserve structural relationships across large repositories.",
-      "Implemented microservice retry policies, state checkpointing, and RBAC across agent backends.",
+      "Built a TypeScript and LangGraph agent that checks bills of quantities against rule books, drafts clarification queries, filters answered questions, and links to sources.",
+      "Added LangSmith tracing and regression evaluation across 13 BOQ tabs, plus revision analysis that carries forward queries and pricing and covers 55 edge cases in tests.",
+      "Improved reliability with streaming document parsing, worker recovery, and memory budgets. Added Microsoft Graph webhooks for vendor replies.",
+    ],
+  },
+  {
+    role: "AI/ML Engineer (Agentic AI & Backend)",
+    company: "ByteBell",
+    dates: "Aug 2025 — Sep 2026",
+    highlight: <>Led the migration from Pinecone vector search to Neo4j graph retrieval, improving <strong>SWE-bench correctness by 35%</strong> and cutting retrieval tokens by about 80% versus a Claude Code baseline.</>,
+    points: [
+      "Designed MCP tools for code dependency depth and change blast-radius analysis, used in a chat application and VS Code extension.",
+      "Built async TypeScript and Fastify code ingestion with worker pools and LLM-generated file summaries, processing 10,000 files in about 15 minutes.",
+      "Made ingestion resumable with Redis job state, S3 per-file checkpoints, and retries for LLM timeouts. Added role-based access control across services.",
+      "Shipped AI-powered PR review and code generation with OpenRouter model routing, containerized services with Docker, and validated staging releases with GitHub Actions.",
     ],
   },
   {
     role: "Software Trainee",
     company: "Cadence Design Systems",
     dates: "Feb 2025 — Jun 2025",
+    highlight: <>Built a TF-IDF and scikit-learn failure-log classifier for support-ticket routing that reached <strong>90% accuracy</strong>.</>,
     points: [
-      "Trained an NLP failure-prediction model (Python, scikit-learn, TF-IDF) classifying support log files to automate ticket routing.",
-      "Optimized cloud monitoring dashboards in JavaScript for service metrics visualization.",
-      "Developed a C++ utility for high-throughput file management across system components.",
+      "Improved JavaScript cloud-monitoring dashboards.",
     ],
   },
 ];
@@ -36,6 +47,7 @@ export default function WorkPage() {
               <span className="xp-dates">{job.dates}</span>
             </div>
             <ul className="xp-bullets">
+              <li>{job.highlight}</li>
               {job.points.map((point, i) => (
                 <li key={i}>{point}</li>
               ))}

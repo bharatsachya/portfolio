@@ -1,16 +1,16 @@
 const PROJECTS = [
   {
-    title: "Quiz-Gated Push",
+    title: "quiz-axi",
     stack: "Node.js, Git Hooks, Husky",
     body:
-      "A pre-push git hook that quizzes developers live on their diffs before permitting code pushes to ensure understanding.",
+      "A Git hook that quizzes developers on AI-authored changes before a push.",
     code: "https://github.com/bharatsachya/quiz-axi",
   },
   {
-    title: "Persona GraphRAG",
+    title: "CalebX",
     stack: "TypeScript, GraphRAG, HelixDB, Ollama",
     body:
-      "A local LLM pipeline that converts conversation intent into graph-native PersonaChunks and traverses 2nd-degree networks.",
+      "A Telegram bot that uses GraphRAG to suggest second-degree connections with consent.",
     code: "https://github.com/bharatsachya/CalebX",
   },
   {

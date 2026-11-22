@@ -12,9 +12,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Lovanshu Garg — AI/ML Engineer",
+  title: "Lovanshu Garg — AI Engineer",
   description:
-    "AI/ML Engineer at ByteBell building agentic systems and backend infrastructure.",
+    "AI engineer at Trao building production agents, graph retrieval, and LLM backends.",
   icons: {
     icon: "/icon.png",
     shortcut: "/icon.png",
