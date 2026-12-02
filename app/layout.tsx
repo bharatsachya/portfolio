@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { Navigation } from "@/components/Navigation";
-import { PageFlow } from "@/components/PageFlow";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -33,7 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={spaceGrotesk.variable}>
       <body>
         <Navigation />
-        <PageFlow>{children}</PageFlow>
+        <div className="shell">
+          <main className="main-content">{children}</main>
+        </div>
       </body>
     </html>
   );

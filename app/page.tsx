@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { Github, Linkedin, Mail } from "lucide-react";
+import { ExperienceSection } from "@/components/ExperienceSection";
+import { ProjectsSection } from "@/components/ProjectsSection";
 
 const EMAIL = "lovanshugarg22703@gmail.com";
 
@@ -31,12 +32,17 @@ function XIcon({ size = 20, strokeWidth = 1.5 }: { size?: number; strokeWidth?: 
 
 function Hero() {
   return (
-    <div className="hero-wrap">
+    <section className="hero-wrap" id="about" aria-labelledby="about-heading">
       <div className="hero-text">
-        <h1>Hello, I am Lovanshu Garg</h1>
+        <h1 id="about-heading">Hello, I am Lovanshu Garg</h1>
         <p className="hero-tagline">
-          AI engineer at Trao building LangGraph workflows for construction and finance.
+          I build AI agents that work with construction documents, accounting data, and large codebases.
+          At <strong>Trao</strong>, I build LangGraph workflows that check bills of quantities
+          and link clarification queries back to their sources.
         </p>
+        <a className="link hero-action" href="#experience">
+          View Experience
+        </a>
         <div className="socials-row">
           <a
             className="social-icon"
@@ -68,9 +74,6 @@ function Hero() {
           >
             <Github size={20} strokeWidth={1.5} />
           </a>
-          <Link className="link" href="/work">
-            View Experience
-          </Link>
         </div>
       </div>
       <div className="hero-photo-container">
@@ -83,58 +86,40 @@ function Hero() {
           height={260}
         />
       </div>
-    </div>
+    </section>
   );
 }
 
 export default function HomePage() {
   return (
-    <section className="section-block">
+    <>
       <Hero />
+      <ExperienceSection />
+      <ProjectsSection />
 
-      <h2>About Me</h2>
-      <div>
+      <section className="section-block" aria-labelledby="education-heading">
+        <h2 id="education-heading">Education</h2>
         <p>
-          At <strong>Trao</strong>, I build LangGraph workflows for reviewing bills of quantities
-          and Xero integrations for an AI finance agent.
+          I hold a B.E. in Computer Engineering from J.C. Bose University (<strong>CGPA 8.2</strong>).
+          I completed DeepLearning.AI&apos;s Agentic AI course with Andrew Ng, solved over
+          500 problems on LeetCode, and had pull requests merged during Hacktoberfest.
         </p>
-        <p>
-          At <strong>ByteBell</strong>, I led the move to Neo4j graph retrieval for a coding agent.
-          This improved SWE-bench correctness by 35% and cut retrieval tokens by about 80%
-          versus a Claude Code baseline.
-        </p>
-        <p>
-          Prior to this, I developed log classification models for support automation
-          during my software engineering training at <strong>Cadence Design Systems</strong>.
-        </p>
-        <p>
-          I hold a B.E. in Computer Engineering from J.C. Bose University (<strong>CGPA 8.2</strong>),
-          completed DeepLearning.AI&apos;s Agentic AI course with Andrew Ng, solved over <strong>500</strong>
-          problems on LeetCode, and had pull requests merged during Hacktoberfest.
-        </p>
-      </div>
+      </section>
 
-      <h2>Let&apos;s Connect</h2>
-      <p>
-        Reach out via email at{" "}
-        <a className="link" href={LINKS.email}>
-          {EMAIL}
-        </a>{" "}
-        or connect on{" "}
-        <a className="link" href={LINKS.x} target="_blank" rel="noopener noreferrer">
-          X
-        </a>{" "}
-        and{" "}
-        <a className="link" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
-          LinkedIn
-        </a>
-        .
-      </p>
+      <section className="section-block" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Let&apos;s Connect</h2>
+        <p>
+          Reach me at <a className="link" href={LINKS.email}>{EMAIL}</a> or on{" "}
+          <a className="link" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>.
+        </p>
+      </section>
 
       <footer className="site-footer">
         <span>© 2026 Lovanshu Garg</span>
         <span>Gurugram, India</span>
       </footer>
-    </section>
+    </>
   );
 }
